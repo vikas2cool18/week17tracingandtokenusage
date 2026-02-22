@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: week17tracingandtokenusage
+
+  # OpenAI Configuration
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:demo}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.7
+    # Enable observation logging for AI prompts and responses
+    chat:
+      observations:
+        log-prompt: true
+
+# Actuator & Tracing Configuration
+management:
+  tracing:
+    sampling:
+      probability: 1.0  # 100% sampling — trace every request
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,traces
+
+# Zipkin Exporter Configuration
+otel:
+  traces:
+    exporter: zipkin
+  exporter:
+    zipkin:
+      endpoint: http://localhost:9411/api/v2/spans
+
+# Logging — show trace IDs in log output
+logging:
+  pattern:
+    level: "%5p [${spring.application.name},%X{traceId:-},%X{spanId:-}]"
+  level:
+    com.example.week17tracingandtokenusage: DEBUG
+    org.springframework.ai: DEBUG
+
+# Server
+server:
+  port: 8080
